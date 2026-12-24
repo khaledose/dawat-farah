@@ -4,7 +4,14 @@ Temporary static wedding invitation (2 January 2027). Arabic RTL, mobile-first,
 no build step, no backend, no cookies, no analytics.
 
 Live site: https://khaledose.github.io/dawat-farah/ (GitHub Pages, free hosting,
-served from this `main` branch root).
+served from this `main` branch root). The repository is public because GitHub
+Pages on the free plan does not serve private repositories; `robots.txt` and a
+`noindex` meta keep the page out of search engines.
+
+## Closing after the wedding
+
+Delete the `dawat-farah` repository (or disable Pages under Settings → Pages).
+The invitation, audio and images then disappear from the public URL.
 
 ## Editing the placeholders
 
@@ -52,7 +59,7 @@ GitHub Pages rebuilds automatically from `main`.
 - `index.html` — the whole invitation (inline CSS + JS; assets loaded from `assets/`).
 - `assets/botanical/` — wedding illustration, rose corners/bouquets, paper textures.
 - `assets/fonts2/` — Aref Ruqaa 700, Amiri 700, Tajawal 400/500/700.
-- `assets/music/we-akhyran.m4a` — music, loaded lazily (`preload="metadata"`), played only from the floating corner button.
+- `assets/music/we-akhyran.m4a` — music, loaded lazily (`preload="metadata"`), played only from the floating corner button. Kept in as-is for this temporary, non-public invitation at the owner's request; swap or remove after the wedding.
 - `og-image.jpg` — social preview image.
 - `robots.txt`, `noindex` meta — keeps the temporary page out of search engines.
 - `.nojekyll` — serve files as-is on GitHub Pages.
