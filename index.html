@@ -628,7 +628,7 @@
     </main>
   </div>
 
-  <button class="music-toggle" id="musicToggle" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="إيقاف الموسيقى" aria-pressed="true">
     <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     <svg class="icon music-off-icon" aria-hidden="true"><use href="#icon-music-off"/></svg>
   </button>
@@ -653,12 +653,43 @@
         window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(function () { toastEl.classList.remove('is-visible'); }, 3200);
       }
+      function hideToast() {
+        window.clearTimeout(toastTimer);
+        toastEl.classList.remove('is-visible');
+      }
 
-      /* ---------- music: explicit tap only ---------- */
+      /* ---------- music: on by default; pauses when the page loses focus ---------- */
+      var pendingGesture = false;
+      var gestureEvents = ['pointerdown', 'touchstart', 'keydown', 'wheel'];
+
       function setMusicUi(playing) {
         if (!musicToggle) return;
         musicToggle.setAttribute('aria-pressed', playing ? 'true' : 'false');
         musicToggle.setAttribute('aria-label', playing ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى');
+      }
+
+      function clearGestureStart() {
+        if (!pendingGesture) return;
+        pendingGesture = false;
+        for (var i = 0; i < gestureEvents.length; i++) {
+          document.removeEventListener(gestureEvents[i], onFirstGesture, true);
+        }
+      }
+
+      function onFirstGesture(event) {
+        if (!pendingGesture) return;
+        if (musicToggle && musicToggle.contains(event.target)) return;
+        clearGestureStart();
+        hideToast();
+        playMusic();
+      }
+
+      function armGestureStart() {
+        if (pendingGesture) return;
+        pendingGesture = true;
+        for (var i = 0; i < gestureEvents.length; i++) {
+          document.addEventListener(gestureEvents[i], onFirstGesture, { capture: true, passive: true });
+        }
       }
 
       function playMusic() {
@@ -676,12 +707,21 @@
 
       function pauseMusic() {
         if (!music) return;
+        clearGestureStart();
         music.pause();
         setMusicUi(false);
       }
 
       function toggleMusic() {
         if (!music) return;
+        if (pendingGesture) {
+          /* Default was on, but the browser blocked autoplay: the first tap on the
+             button cancels the pending default (stays silent, button turns off). */
+          clearGestureStart();
+          hideToast();
+          setMusicUi(false);
+          return;
+        }
         if (music.paused) playMusic(); else pauseMusic();
       }
 
@@ -691,7 +731,7 @@
 
       if (music) {
         music.volume = 0.85;
-        music.addEventListener('error', function () { setMusicUi(false); });
+        music.addEventListener('error', function () { clearGestureStart(); setMusicUi(false); });
       }
       if (musicToggle) musicToggle.addEventListener('click', toggleMusic);
       window.addEventListener('blur', stopOnBlur);
@@ -699,6 +739,28 @@
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) stopOnBlur();
       });
+
+      /* Unmuted by default: try to start right away. If the browser blocks audible
+         autoplay, keep the button "on" and start on the first tap/key/scroll
+         anywhere; tapping the button first cancels the pending default. */
+      setMusicUi(true);
+      (function startMusicByDefault() {
+        if (!music) return;
+        var attempt;
+        try { attempt = music.play(); } catch (err) { armGestureStart(); toast('الموسيقى هتبدأ مع أول لمسة'); return; }
+        if (attempt && typeof attempt.then === 'function') {
+          attempt.then(function () {
+            if (musicToggle && musicToggle.getAttribute('aria-pressed') !== 'true') {
+              music.pause();
+              setMusicUi(false);
+            }
+          }).catch(function () {
+            if (musicToggle && musicToggle.getAttribute('aria-pressed') === 'false') return;
+            armGestureStart();
+            toast('الموسيقى هتبدأ مع أول لمسة');
+          });
+        }
+      })();
 
       /* ---------- countdown (Cairo calendar days) ---------- */
       var countdownEl = document.getElementById('countdown');

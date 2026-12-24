@@ -37,8 +37,14 @@ and no third screen.
 - `assets/music/we-akhyran.m4a` is the track with its first 25 seconds cut
   (duration 2:47, AAC 128 kb/s, ~2.6 MB). Loaded lazily with
   `preload="metadata"`.
-- Played only from the floating corner equalizer button (tap to play, tap again
-  to pause/resume, looped). No credit line is shown.
+- **On by default.** The page tries to start the track immediately at full volume.
+  Mobile browsers block audible autoplay before any interaction; when that happens
+  the corner button stays in the "on" state, a short toast says «الموسيقى هتبدأ
+  مع أول لمسة», and playback starts on the first tap, key press or wheel
+  anywhere on the page. Tapping the music button first cancels that pending
+  default and keeps the page silent until it is tapped again.
+- Once playing, the floating corner equalizer button pauses and resumes, looped.
+  No credit line is shown.
 - Playback stops automatically when the page loses focus: `blur`,
   `visibilitychange` (hidden) and `pagehide`. It does not auto-resume on return;
   tap the button again.
